@@ -43,13 +43,13 @@ export default function Detail() {
     } catch {} finally { setBusy(false); }
   }
 
-  if (error) return <View style={[s.screen, s.pad]}><Text style={s.error}>{error}</Text></View>;
-  if (!r) return <View style={[s.screen, s.pad]}><Text style={s.meta}>Loading…</Text></View>;
+  if (error) return <View style={[s.screen, s.pad, { paddingTop: 120 }]}><Text style={s.error}>{error}</Text></View>;
+  if (!r) return <View style={[s.screen, s.pad, { paddingTop: 120 }]}><Text style={s.meta}>Loading…</Text></View>;
   const [lng, lat] = r.location;
   const isReporter = user?.$id === r.reporter_id;
 
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.pad}>
+    <ScrollView contentInsetAdjustmentBehavior="automatic" style={s.screen} contentContainerStyle={s.pad}>
       <Image source={{ uri: photoUrl(r.photo_id) }} style={[s.photo, { borderRadius: 12 }]} />
       {r.fixed_photo_id ? <><Text style={s.meta}>After</Text><Image source={{ uri: photoUrl(r.fixed_photo_id) }} style={[s.photo, { borderRadius: 12 }]} /></> : null}
       <View style={s.row}>

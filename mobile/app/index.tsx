@@ -29,6 +29,7 @@ export default function Feed() {
         <Pressable onPress={() => (user ? logout() : router.push("/login"))}><Text style={[s.link, { paddingHorizontal: 4 }]}>{user ? "Log out" : "Log in"}</Text></Pressable>
       ) }} />
       <FlatList
+        contentInsetAdjustmentBehavior="automatic"
         data={reports ?? []}
         keyExtractor={(r) => r.$id}
         contentContainerStyle={[s.pad, { paddingBottom: 110 }]}

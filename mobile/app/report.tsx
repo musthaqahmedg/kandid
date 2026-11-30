@@ -75,7 +75,7 @@ export default function NewReport() {
   }
 
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.pad}>
+    <ScrollView contentInsetAdjustmentBehavior="automatic" style={s.screen} contentContainerStyle={s.pad}>
       {!photo ? (<>
         <Text style={s.meta}>Take a live photo at the spot. Your location and time are added automatically. Please avoid faces and number plates.</Text>
         <Pressable style={s.btn} onPress={takePhoto}><Text style={s.btnText}>📷 Take photo</Text></Pressable>

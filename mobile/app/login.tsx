@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, Text, TextInput } from "react-native";
 import { router } from "expo-router";
 import { ID } from "react-native-appwrite";
 import { account } from "@/lib/appwrite";
@@ -27,7 +27,7 @@ export default function Login() {
   }
 
   return (
-    <View style={[s.screen, s.pad]}>
+    <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" style={s.screen} contentContainerStyle={s.pad}>
       <Text style={s.h1}>Log in</Text>
       {!userId ? (<>
         <Text style={s.meta}>We'll email you a 6-digit code. No password needed.</Text>
@@ -39,6 +39,6 @@ export default function Login() {
         <Pressable style={[s.btn, busy && { opacity: 0.5 }]} disabled={busy || code.length < 6} onPress={verify}><Text style={s.btnText}>{busy ? "Checking…" : "Log in"}</Text></Pressable>
       </>)}
       {error ? <Text style={s.error}>{error}</Text> : null}
-    </View>
+    </ScrollView>
   );
 }
