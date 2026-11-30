@@ -136,3 +136,12 @@ textarea { min-height: 90px; resize: vertical; }
 .live { color: var(--fixed); font-size: 0.85rem; font-weight: 700; }
 .my-item { display: grid; grid-template-columns: 96px 1fr; text-decoration: none; }
 .my-item img { width: 96px; height: 100%; min-height: 96px; aspect-ratio: auto; }
+.chat { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+.bubble { max-width: 88%; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); }
+.bubble.user { align-self: flex-end; background: var(--brand); color: var(--brand-ink); border-color: transparent; }
+.bubble.assistant { align-self: flex-start; background: var(--card); }
+.bubble-text { white-space: pre-wrap; line-height: 1.5; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: 8px 12px; font-size: 0.9rem; cursor: pointer; text-align: left; }
+.chat-input { display: flex; gap: 8px; align-items: flex-end; position: sticky; bottom: 8px; background: var(--bg); padding-top: 6px; }
+.chat-input textarea { flex: 1; min-height: 48px; }

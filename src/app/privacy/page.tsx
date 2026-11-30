@@ -26,6 +26,7 @@ export default function Privacy() {
       <p>Please don&apos;t photograph people&apos;s faces, number plates or the inside of homes, and don&apos;t write personal details in notes.</p>
       <p><strong>Automatic blurring:</strong> before a photo is uploaded, Kandid looks for faces <em>on your phone</em> and pixelates them, and you can tap to blur anything else (like a number plate). Only the blurred photo is uploaded; the original never leaves your phone. To do this, your browser downloads small AI models from Google and jsDelivr.</p>
       <p><strong>Category suggestion:</strong> a small copy of the <em>already blurred</em> photo is sent to Google&apos;s Gemini model through Vercel&apos;s AI Gateway to suggest a category. It is used only for that suggestion.</p>
+      <p><strong>Assistant:</strong> messages you type to the Kandid Assistant (and, if you open it from a report, that report&apos;s public details) are sent to Google&apos;s Gemini model through Vercel&apos;s AI Gateway to generate a reply. Chats are not saved by Kandid. Don&apos;t type personal details you don&apos;t want to share.</p>
 
       <h2>Why we use it</h2>
       <p>Only to run Kandid: show issues, count confirmations, close fixed issues, prevent abuse, and keep the service secure. We don&apos;t sell your data or use it for advertising.</p>

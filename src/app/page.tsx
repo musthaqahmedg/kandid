@@ -96,6 +96,7 @@ export default function Home() {
       <div className="home-links">
         <Link href="/scorecard" className="more" style={{ marginTop: 0 }}>{t("home.scorecard")}</Link>
         {user && <Link href="/my" className="more" style={{ marginTop: 0 }}>{t("my.link")}</Link>}
+        <Link href="/assistant" className="more" style={{ marginTop: 0 }}>{t("bot.link")}</Link>
         {live && <span className="live" title={t("home.liveHint")}>● {t("home.live")}</span>}
       </div>
 

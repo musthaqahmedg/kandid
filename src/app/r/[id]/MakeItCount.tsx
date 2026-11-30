@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ID, Permission, Query, Role } from "appwrite";
 import { ageLabel, categoryLabel, config, photoUrl, tablesDB, type Report } from "@/lib/appwrite";
@@ -130,6 +131,8 @@ export default function MakeItCount({ report, userId }: { report: Report; userId
         <button className="btn ghost block" onClick={() => copy(complaintText, "complaint")}>
           {copied === "complaint" ? t("share.complaintCopied") : t("share.copyComplaint")}
         </button>
+
+        <Link href={`/assistant?report=${report.$id}&ask=letter`} className="btn ghost block" style={{ marginTop: 8 }}>{t("bot.writeLetter")}</Link>
 
         <ul className="channels">
           {channelsFor(report.category).map((c) => {
