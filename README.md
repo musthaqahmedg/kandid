@@ -24,6 +24,8 @@ Government complaint portals can close complaints quietly. Kandid keeps a public
 |---|---|
 | 📷 **Report on the spot** | Live camera photo, automatic GPS and time. The pin can be fine-tuned, but only within 200 m of the live GPS, so reporters must actually be there. |
 | 🔒 **On-device privacy blur** | Faces, and heads of people further away, are detected **in the browser** (MediaPipe BlazeFace + EfficientDet-Lite) and pixelated before upload. Tap to blur anything else, like number plates. The original photo never leaves the phone. |
+| 🤖 **AI category suggestion** | The blurred photo is sent (downscaled to 512px) to Gemini 2.5 Flash Lite through Vercel AI Gateway, which suggests the category and flags photos that aren't civic issues. Server route checks the Appwrite login (JWT) to protect the AI budget. |
+| 📊 **Constituency scorecard** | Ranks assembly constituencies by open issues or fastest average fix time, with the MLA. |
 | 🗺️ **List and map** | Pins coloured by status (Open → Acknowledged → Fixed), "Near me", "Open for X days" / "Fixed in X days". |
 | 👍 **"I saw this too"** | Upvotes show how many people care. |
 | ✅ **Community-verified fixes** | People within 200 m confirm "It's fixed" (with an after photo) or "Still broken". Closes when the reporter or 3 people confirm; reopens if more say it's still broken. Reporter rates the fix 1–5★. Before/after photos. |
@@ -58,6 +60,7 @@ flowchart LR
 - **Frontend:** Next.js 16 (App Router), React 19, TypeScript, PWA
 - **Maps:** Leaflet + OpenStreetMap
 - **On-device AI:** MediaPipe Tasks Vision (BlazeFace, EfficientDet-Lite)
+- **Cloud AI:** Gemini 2.5 Flash Lite via Vercel AI Gateway (OIDC auth, no API keys)
 - **Backend:** Appwrite Cloud: Auth (email OTP, Google OAuth), TablesDB with geospatial `point` columns, Storage (encrypted, antivirus), Functions (Node 22, event-triggered)
 - **Hosting:** Vercel, auto-deploy from `main`
 - **CI:** GitHub Actions (unit tests, type-check, build)
@@ -86,7 +89,7 @@ npm test        # rules unit tests
 
 - Auto-detect the ward / constituency from the location and show the responsible councillor and MLA
 - Ward scorecards: issues open vs fixed, average days to fix
-- AI: photo → category and severity; duplicate detection
+- AI: duplicate detection
 - Malayalam language support
 - Native app with Expo
 

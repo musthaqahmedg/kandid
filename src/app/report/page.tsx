@@ -12,6 +12,7 @@ import { useUser } from "@/lib/useUser";
 import { categoryText, useI18n } from "@/lib/i18n";
 import { placeName } from "@/lib/geocode";
 import { findConstituency, type Constituency } from "@/lib/constituency";
+import { suggestCategory, type Suggestion } from "@/lib/suggest";
 
 type Coords = { lat: number; lng: number; accuracy: number };
 type Pin = { lat: number; lng: number };
@@ -40,6 +41,8 @@ export default function ReportPage() {
   const [pinWarning, setPinWarning] = useState("");
   const [address, setAddress] = useState<string | null>(null);
   const [ac, setAc] = useState<Constituency | null>(null);
+  const [ai, setAi] = useState<Suggestion | "loading" | null>(null);
+  const [categoryTouched, setCategoryTouched] = useState(false);
   const [category, setCategory] = useState<Category>("road");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -92,6 +95,14 @@ export default function ReportPage() {
     const { regions, ok } = await detectPrivateAreas(bmp);
     setAutoRegions(regions);
     setScan(ok ? "done" : "failed");
+
+    // Ask the AI to suggest a category, using the blurred photo only
+    setAi("loading");
+    const c = document.createElement("canvas");
+    renderBlurred(c, bmp, regions);
+    const s = await suggestCategory(c);
+    setAi(s);
+    if (s?.is_issue && !categoryTouched) setCategory(s.category);
   }
 
   useEffect(() => () => bitmap?.close(), [bitmap]);
@@ -218,9 +229,13 @@ export default function ReportPage() {
         )}
 
         <label htmlFor="category">{t("report.step2")}</label>
-        <select id="category" value={category} onChange={(e) => setCategory(e.target.value as Category)}>
+        <select id="category" value={category} onChange={(e) => { setCategory(e.target.value as Category); setCategoryTouched(true); }}>
           {CATEGORIES.map((c) => <option key={c.value} value={c.value}>{categoryText(t, c.value)}</option>)}
         </select>
+        {ai === "loading" && <p className="hint">{t("ai.thinking")}</p>}
+        {ai && ai !== "loading" && (ai.is_issue
+          ? <p className="hint ai">{t("ai.suggested", { cat: categoryText(t, ai.category) })}{ai.summary ? ` · “${ai.summary}”` : ""}</p>
+          : <p className="hint ai">{t("ai.notIssue")}</p>)}
 
         <label htmlFor="note">{t("report.step3")}</label>
         <textarea id="note" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("report.notePlaceholder")} />
