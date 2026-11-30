@@ -13,6 +13,9 @@ import { categoryText, useI18n } from "@/lib/i18n";
 import { placeName } from "@/lib/geocode";
 import { findConstituency, type Constituency } from "@/lib/constituency";
 import { suggestCategory, type Suggestion } from "@/lib/suggest";
+import { findSimilarNearby } from "@/lib/nearby";
+import { ageText, agoText } from "@/lib/i18n";
+import { photoUrl, type Report } from "@/lib/appwrite";
 
 type Coords = { lat: number; lng: number; accuracy: number };
 type Pin = { lat: number; lng: number };
@@ -43,6 +46,8 @@ export default function ReportPage() {
   const [ac, setAc] = useState<Constituency | null>(null);
   const [ai, setAi] = useState<Suggestion | "loading" | null>(null);
   const [categoryTouched, setCategoryTouched] = useState(false);
+  const [similar, setSimilar] = useState<Report[]>([]);
+  const [postAnyway, setPostAnyway] = useState(false);
   const [category, setCategory] = useState<Category>("road");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -72,6 +77,14 @@ export default function ReportPage() {
     const id = setTimeout(() => { placeName(pin.lat, pin.lng).then(setAddress); }, 1200);
     return () => clearTimeout(id);
   }, [pin]);
+
+  // Warn about probable duplicates: same category, still open, within 30 m
+  useEffect(() => {
+    if (!pin) return;
+    setPostAnyway(false);
+    const id = setTimeout(() => { findSimilarNearby(pin.lat, pin.lng, category).then(setSimilar); }, 600);
+    return () => clearTimeout(id);
+  }, [pin, category]);
 
   // Start downloading the privacy models as soon as the page opens
   useEffect(() => { preloadPrivacyModels(); }, []);
@@ -240,7 +253,27 @@ export default function ReportPage() {
         <label htmlFor="note">{t("report.step3")}</label>
         <textarea id="note" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("report.notePlaceholder")} />
 
-        <button className="btn block" style={{ marginTop: 20 }} disabled={busy || !photo || !coords || !pin || scan === "scanning"}>
+        {similar.length > 0 && (
+          <div className="dup">
+            <strong>{t("dup.title")}</strong>
+            <p className="hint" style={{ margin: "4px 0 8px" }}>{t("dup.hint")}</p>
+            {similar.map((r) => (
+              <Link key={r.$id} href={`/r/${r.$id}`} className="dup-item">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photoUrl(r.photo_id)} alt="" />
+                <span>
+                  <b>{categoryText(t, r.category)}</b> · {ageText(t, r)}
+                  <br /><span className="meta">{agoText(t, r.captured_at)} · 👍 {r.upvote_count} · {t("dup.open")}</span>
+                </span>
+              </Link>
+            ))}
+            <label className="dup-check">
+              <input type="checkbox" checked={postAnyway} onChange={(e) => setPostAnyway(e.target.checked)} /> {t("dup.different")}
+            </label>
+          </div>
+        )}
+
+        <button className="btn block" style={{ marginTop: 20 }} disabled={busy || !photo || !coords || !pin || scan === "scanning" || (similar.length > 0 && !postAnyway)}>
           {busy ? t("report.posting") : t("report.post")}
         </button>
         {error && <p className="error">{error}</p>}

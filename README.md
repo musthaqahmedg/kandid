@@ -27,6 +27,7 @@ Government complaint portals can close complaints quietly. Kandid keeps a public
 | 🤖 **AI category suggestion** | The blurred photo is sent (downscaled to 512px) to Gemini 2.5 Flash Lite through Vercel AI Gateway, which suggests the category and flags photos that aren't civic issues. Server route checks the Appwrite login (JWT) to protect the AI budget. |
 | 📊 **Constituency scorecard** | Ranks assembly constituencies by open issues or fastest average fix time, with the MLA. |
 | 🗺️ **List and map** | Pins coloured by status (Open → Acknowledged → Fixed), "Near me", "Open for X days" / "Fixed in X days". |
+| 🔁 **Duplicate check** | Before posting, a geospatial query finds open reports of the same category within 30 m and asks the user to upvote that one instead. |
 | 👍 **"I saw this too"** | Upvotes show how many people care. |
 | ✅ **Community-verified fixes** | People within 200 m confirm "It's fixed" (with an after photo) or "Still broken". Closes when the reporter or 3 people confirm; reopens if more say it's still broken. Reporter rates the fix 1–5★. Before/after photos. |
 | 📨 **Make it count** | Share via WhatsApp / X / the phone's share sheet, copy a ready-made complaint, and get the right official channel per issue type (PWD 4U, K-SMART, CM's Grievance Cell). Record "I filed it" with a reference number. |
@@ -89,7 +90,7 @@ npm test        # rules unit tests
 
 - Auto-detect the ward / constituency from the location and show the responsible councillor and MLA
 - Ward scorecards: issues open vs fixed, average days to fix
-- AI: duplicate detection
+- AI: image-similarity duplicate detection (embeddings)
 - Malayalam language support
 - Native app with Expo
 
