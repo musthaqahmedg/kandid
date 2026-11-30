@@ -8,11 +8,12 @@ import { ID, Permission, Role } from "react-native-appwrite";
 import { CATEGORIES, config, storage, tablesDB } from "@/lib/appwrite";
 import { useAuth } from "@/lib/auth";
 import { findConstituency, placeName, type Constituency } from "@/lib/geo";
-import { c, s } from "@/lib/theme";
+import { useTheme } from "@/lib/theme";
 
 type Fix = { lat: number; lng: number; accuracy: number };
 
 export default function NewReport() {
+  const { c, s } = useTheme();
   const { user } = useAuth();
   const [photo, setPhoto] = useState<{ uri: string; size: number } | null>(null);
   const [capturedAt, setCapturedAt] = useState("");
@@ -94,7 +95,7 @@ export default function NewReport() {
             </Pressable>
           ))}
         </View>
-        <TextInput style={[s.input, { minHeight: 80 }]} multiline maxLength={500} placeholder="Add a note (optional)" value={note} onChangeText={setNote} />
+        <TextInput style={[s.input, { minHeight: 80 }]} multiline maxLength={500} placeholderTextColor={c.muted} placeholder="Add a note (optional)" value={note} onChangeText={setNote} />
         <Pressable style={[s.btn, (busy || !fix || !category) && { opacity: 0.5 }]} disabled={busy || !fix || !category} onPress={post}>
           <Text style={s.btnText}>{busy ? "Posting…" : "Post report"}</Text>
         </Pressable>

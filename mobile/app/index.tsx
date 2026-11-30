@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { FlatList, Image, Pressable, RefreshControl, Text, View } from "react-native";
 import { Link, router, Stack } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Query } from "react-native-appwrite";
 import { ageLabel, categoryLabel, config, photoUrl, tablesDB, type Report } from "@/lib/appwrite";
 import { useAuth } from "@/lib/auth";
-import { c, s, statusColor } from "@/lib/theme";
+import { useTheme } from "@/lib/theme";
 
 export default function Feed() {
+  const { c, s, status } = useTheme();
+  const insets = useSafeAreaInsets();
   const { user, logout } = useAuth();
   const [reports, setReports] = useState<Report[] | null>(null);
   const [error, setError] = useState("");
@@ -23,7 +26,7 @@ export default function Feed() {
   return (
     <View style={s.screen}>
       <Stack.Screen options={{ headerRight: () => (
-        <Pressable onPress={() => (user ? logout() : router.push("/login"))}><Text style={{ color: c.brand, fontWeight: "600" }}>{user ? "Log out" : "Log in"}</Text></Pressable>
+        <Pressable onPress={() => (user ? logout() : router.push("/login"))}><Text style={[s.link, { paddingHorizontal: 4 }]}>{user ? "Log out" : "Log in"}</Text></Pressable>
       ) }} />
       <FlatList
         data={reports ?? []}
@@ -44,10 +47,10 @@ export default function Feed() {
               <View style={{ padding: 12, gap: 4 }}>
                 <View style={s.row}>
                   <Text style={{ fontWeight: "700", fontSize: 16, color: c.ink }}>{categoryLabel(r.category)}</Text>
-                  <Text style={[s.pill, { backgroundColor: statusColor[r.status] }]}>{r.status}</Text>
+                  <Text style={[s.pill, { color: status(r.status), borderColor: status(r.status) }]}>{r.status}</Text>
                 </View>
-                <Text style={{ color: statusColor[r.status], fontWeight: "600" }}>{ageLabel(r)}</Text>
-                {r.note ? <Text style={{ color: c.ink }} numberOfLines={2}>{r.note}</Text> : null}
+                <Text style={{ color: status(r.status), fontWeight: "600" }}>{ageLabel(r)}</Text>
+                {r.note ? <Text style={s.text} numberOfLines={2}>{r.note}</Text> : null}
                 <Text style={s.meta} numberOfLines={1}>📍 {r.address ?? `${r.location[1].toFixed(4)}, ${r.location[0].toFixed(4)}`}</Text>
                 <Text style={s.meta}>👍 {r.upvote_count} saw this too</Text>
               </View>
@@ -55,7 +58,7 @@ export default function Feed() {
           </Link>
         )}
       />
-      <Pressable style={[s.btn, { position: "absolute", left: 16, right: 16, bottom: 32 }]} onPress={() => router.push(user ? "/report" : "/login")}>
+      <Pressable style={[s.fab, { bottom: insets.bottom + 16 }]} onPress={() => router.push(user ? "/report" : "/login")}>
         <Text style={s.btnText}>📷 Report an issue</Text>
       </Pressable>
     </View>

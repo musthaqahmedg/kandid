@@ -4,9 +4,10 @@ import { router, useLocalSearchParams } from "expo-router";
 import { ID, Permission, Query, Role } from "react-native-appwrite";
 import { ageLabel, categoryLabel, config, photoUrl, tablesDB, type Report } from "@/lib/appwrite";
 import { useAuth } from "@/lib/auth";
-import { c, s, statusColor } from "@/lib/theme";
+import { useTheme } from "@/lib/theme";
 
 export default function Detail() {
+  const { c, s, status } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
   const [r, setR] = useState<Report | null>(null);
@@ -53,9 +54,9 @@ export default function Detail() {
       {r.fixed_photo_id ? <><Text style={s.meta}>After</Text><Image source={{ uri: photoUrl(r.fixed_photo_id) }} style={[s.photo, { borderRadius: 12 }]} /></> : null}
       <View style={s.row}>
         <Text style={{ fontWeight: "800", fontSize: 20, color: c.ink }}>{categoryLabel(r.category)}</Text>
-        <Text style={[s.pill, { backgroundColor: statusColor[r.status] }]}>{r.status}</Text>
+        <Text style={[s.pill, { color: status(r.status), borderColor: status(r.status) }]}>{r.status}</Text>
       </View>
-      <Text style={{ color: statusColor[r.status], fontWeight: "700" }}>{ageLabel(r)}</Text>
+      <Text style={{ color: status(r.status), fontWeight: "700" }}>{ageLabel(r)}</Text>
       {r.note ? <Text style={{ color: c.ink, fontSize: 16 }}>{r.note}</Text> : null}
       <Pressable onPress={() => Linking.openURL(`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=18/${lat}/${lng}`)}>
         <Text style={{ color: c.brand }}>📍 {r.address ?? `${lat.toFixed(5)}, ${lng.toFixed(5)}`}</Text>
