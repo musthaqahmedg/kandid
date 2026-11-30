@@ -70,6 +70,8 @@ export default function Home() {
       <h1 style={{ margin: "0 0 4px" }}>{t("home.title")}</h1>
       <p className="meta" style={{ marginTop: 0 }}>{t("home.tagline")}</p>
 
+      <Link href="/scorecard" className="more" style={{ marginTop: 0 }}>{t("home.scorecard")}</Link>
+
       <div className="tabs" role="tablist" aria-label="View">
         <button role="tab" aria-selected={view === "list"} className={view === "list" ? "on" : ""} onClick={() => choose("list")}>{t("home.list")}</button>
         <button role="tab" aria-selected={view === "map"} className={view === "map" ? "on" : ""} onClick={() => choose("map")}>{t("home.map")}</button>
