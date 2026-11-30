@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Pressable, ScrollView, Text, TextInput } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { ID } from "react-native-appwrite";
 import { account } from "@/lib/appwrite";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
+import TopBar from "@/lib/TopBar";
 
 export default function Login() {
   const { c, s } = useTheme();
@@ -27,7 +28,9 @@ export default function Login() {
   }
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" style={s.screen} contentContainerStyle={s.pad}>
+    <View style={s.screen}>
+    <TopBar title="Log in" back />
+    <ScrollView keyboardShouldPersistTaps="handled" style={s.screen} contentContainerStyle={s.pad}>
       <Text style={s.h1}>Log in</Text>
       {!userId ? (<>
         <Text style={s.meta}>We'll email you a 6-digit code. No password needed.</Text>
@@ -40,5 +43,6 @@ export default function Login() {
       </>)}
       {error ? <Text style={s.error}>{error}</Text> : null}
     </ScrollView>
+    </View>
   );
 }

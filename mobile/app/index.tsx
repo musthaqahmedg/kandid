@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { FlatList, Image, Pressable, RefreshControl, Text, View } from "react-native";
-import { Link, router, Stack } from "expo-router";
+import { Link, router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Query } from "react-native-appwrite";
 import { ageLabel, categoryLabel, config, photoUrl, tablesDB, type Report } from "@/lib/appwrite";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
+import TopBar from "@/lib/TopBar";
 
 export default function Feed() {
   const { c, s, status } = useTheme();
@@ -25,11 +26,11 @@ export default function Feed() {
 
   return (
     <View style={s.screen}>
-      <Stack.Screen options={{ headerRight: () => (
+      <TopBar right={
         <Pressable onPress={() => (user ? logout() : router.push("/login"))}><Text style={[s.link, { paddingHorizontal: 4 }]}>{user ? "Log out" : "Log in"}</Text></Pressable>
-      ) }} />
+      } />
       <FlatList
-        contentInsetAdjustmentBehavior="automatic"
+       
         data={reports ?? []}
         keyExtractor={(r) => r.$id}
         contentContainerStyle={[s.pad, { paddingBottom: 110 }]}

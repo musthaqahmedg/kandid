@@ -9,6 +9,7 @@ import { CATEGORIES, config, storage, tablesDB } from "@/lib/appwrite";
 import { useAuth } from "@/lib/auth";
 import { findConstituency, placeName, type Constituency } from "@/lib/geo";
 import { useTheme } from "@/lib/theme";
+import TopBar from "@/lib/TopBar";
 
 type Fix = { lat: number; lng: number; accuracy: number };
 
@@ -75,7 +76,9 @@ export default function NewReport() {
   }
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" style={s.screen} contentContainerStyle={s.pad}>
+    <View style={s.screen}>
+    <TopBar title="Report an issue" back />
+    <ScrollView style={s.screen} contentContainerStyle={s.pad}>
       {!photo ? (<>
         <Text style={s.meta}>Take a live photo at the spot. Your location and time are added automatically. Please avoid faces and number plates.</Text>
         <Pressable style={s.btn} onPress={takePhoto}><Text style={s.btnText}>📷 Take photo</Text></Pressable>
@@ -102,5 +105,6 @@ export default function NewReport() {
       </>)}
       {error ? <Text style={s.error}>{error}</Text> : null}
     </ScrollView>
+    </View>
   );
 }

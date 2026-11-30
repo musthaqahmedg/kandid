@@ -5,6 +5,7 @@ import { ID, Permission, Query, Role } from "react-native-appwrite";
 import { ageLabel, categoryLabel, config, photoUrl, tablesDB, type Report } from "@/lib/appwrite";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
+import TopBar from "@/lib/TopBar";
 
 export default function Detail() {
   const { c, s, status } = useTheme();
@@ -43,13 +44,15 @@ export default function Detail() {
     } catch {} finally { setBusy(false); }
   }
 
-  if (error) return <View style={[s.screen, s.pad, { paddingTop: 120 }]}><Text style={s.error}>{error}</Text></View>;
-  if (!r) return <View style={[s.screen, s.pad, { paddingTop: 120 }]}><Text style={s.meta}>Loading…</Text></View>;
+  if (error) return <View style={s.screen}><TopBar title="Issue" back /><View style={s.pad}><Text style={s.error}>{error}</Text></View></View>;
+  if (!r) return <View style={s.screen}><TopBar title="Issue" back /><View style={s.pad}><Text style={s.meta}>Loading…</Text></View></View>;
   const [lng, lat] = r.location;
   const isReporter = user?.$id === r.reporter_id;
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" style={s.screen} contentContainerStyle={s.pad}>
+    <View style={s.screen}>
+    <TopBar title="Issue" back />
+    <ScrollView style={s.screen} contentContainerStyle={s.pad}>
       <Image source={{ uri: photoUrl(r.photo_id) }} style={[s.photo, { borderRadius: 12 }]} />
       {r.fixed_photo_id ? <><Text style={s.meta}>After</Text><Image source={{ uri: photoUrl(r.fixed_photo_id) }} style={[s.photo, { borderRadius: 12 }]} /></> : null}
       <View style={s.row}>
@@ -73,5 +76,6 @@ export default function Detail() {
         <Text style={s.ghostText}>Verify fix, file complaint, AI letter → open on web</Text>
       </Pressable>
     </ScrollView>
+    </View>
   );
 }
