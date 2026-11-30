@@ -1,0 +1,26 @@
+name: Keep Appwrite awake
+
+# Appwrite's free plan pauses a project after about a week without activity.
+# This makes one small public read every 3 days so Kandid stays online.
+on:
+  schedule:
+    - cron: "17 3 */3 * *" # 03:17 UTC every 3 days
+  workflow_dispatch: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read one public report
+        run: |
+          code=$(curl -s -o /tmp/out.json -w "%{http_code}" \
+            -H "X-Appwrite-Project: 6ae438bd00244ec90e73" \
+            "https://sgp.cloud.appwrite.io/v1/tablesdb/kandid/tables/reports/rows?queries%5B0%5D=%7B%22method%22%3A%22limit%22%2C%22values%22%3A%5B1%5D%7D")
+          echo "Appwrite responded $code"
+          cat /tmp/out.json | head -c 300; echo
+          if [ "$code" = "403" ] && grep -q project_paused /tmp/out.json; then
+            echo "::error::Kandid is paused on Appwrite. Restore it at cloud.appwrite.io"
+            exit 1
+          fi
+      - name: Open the website
+        run: curl -s -o /dev/null -w "Website responded %{http_code}\n" https://kandid-vert.vercel.app/
