@@ -1,4 +1,4 @@
-import { Account, Client, Functions, Storage, TablesDB } from "appwrite";
+import { Account, Channel, Client, Functions, Realtime, Storage, TablesDB } from "appwrite";
 
 export const config = {
   endpoint: process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT ?? "https://sgp.cloud.appwrite.io/v1",
@@ -18,6 +18,9 @@ export const account = new Account(client);
 export const tablesDB = new TablesDB(client);
 export const storage = new Storage(client);
 export const functions = new Functions(client);
+export const realtime = new Realtime(client);
+/** Live changes to any report (create, update, delete). */
+export const reportsChannel = () => Channel.tablesdb(config.databaseId).table(config.reportsTableId).row();
 
 export const CATEGORIES = [
   { value: "road", label: "Road damage" },

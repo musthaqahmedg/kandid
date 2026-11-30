@@ -8,6 +8,7 @@ import Header from "./Header";
 import UpvoteButton from "./UpvoteButton";
 import { useUser } from "@/lib/useUser";
 import { ageText, agoText, categoryText, statusText, useI18n } from "@/lib/i18n";
+import { realtime, reportsChannel } from "@/lib/appwrite";
 import { ageLabel, categoryLabel, config, photoUrl, tablesDB, timeAgo, type Report } from "@/lib/appwrite";
 
 // Leaflet needs the browser (window), so load the map on the client only
@@ -50,6 +51,28 @@ export default function Home() {
       .catch((e) => setError(e.message ?? t("home.loadError")));
   }, []);
 
+  // Live updates: new reports, fixes and deletions appear without refreshing
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    let sub: { unsubscribe: () => Promise<void> } | null = null;
+    let cancelled = false;
+    realtime
+      .subscribe(reportsChannel(), (e) => {
+        const row = e.payload as Report;
+        const kind = e.events.find((x) => /\.(create|update|delete)$/.test(x))?.split(".").pop();
+        setReports((cur) => {
+          if (!cur) return cur;
+          const rest = cur.filter((r) => r.$id !== row.$id);
+          if (kind === "delete" || row.hidden) return rest;
+          if (kind === "create") return [row, ...rest];
+          return cur.some((r) => r.$id === row.$id) ? cur.map((r) => (r.$id === row.$id ? row : r)) : cur;
+        });
+      })
+      .then((s) => { if (cancelled) s.unsubscribe(); else { sub = s; setLive(true); } })
+      .catch(() => setLive(false));
+    return () => { cancelled = true; sub?.unsubscribe().catch(() => {}); };
+  }, []);
+
   // One query for all of this user's upvotes on the loaded reports
   useEffect(() => {
     if (!user || !reports) return setMyUpvotes(user ? null : {});
@@ -70,7 +93,11 @@ export default function Home() {
       <h1 style={{ margin: "0 0 4px" }}>{t("home.title")}</h1>
       <p className="meta" style={{ marginTop: 0 }}>{t("home.tagline")}</p>
 
-      <Link href="/scorecard" className="more" style={{ marginTop: 0 }}>{t("home.scorecard")}</Link>
+      <div className="home-links">
+        <Link href="/scorecard" className="more" style={{ marginTop: 0 }}>{t("home.scorecard")}</Link>
+        {user && <Link href="/my" className="more" style={{ marginTop: 0 }}>{t("my.link")}</Link>}
+        {live && <span className="live" title={t("home.liveHint")}>● {t("home.live")}</span>}
+      </div>
 
       <div className="tabs" role="tablist" aria-label="View">
         <button role="tab" aria-selected={view === "list"} className={view === "list" ? "on" : ""} onClick={() => choose("list")}>{t("home.list")}</button>

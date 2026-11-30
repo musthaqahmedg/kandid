@@ -52,6 +52,13 @@ const en = {
   "score.oldest": "days oldest open",
   "score.empty": "No reports with a constituency yet.",
   "score.note": "Based on reports posted on Kandid only, not official data. Hidden (flagged) reports are not counted.",
+  "home.live": "Live",
+  "home.liveHint": "New reports and fixes appear here automatically",
+  "my.link": "📋 My reports →",
+  "my.title": "My reports",
+  "my.empty": "You haven't reported anything yet.",
+  "my.hidden": "Hidden after flags",
+  "my.summary": "{all} reports · {open} open · {fixed} fixed",
   "home.report": "📷 Report an issue",
   "map.nearMe": "📍 Near me",
 
